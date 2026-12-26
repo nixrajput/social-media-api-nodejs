@@ -33,7 +33,7 @@ pnpm start      # runs dist/
 
 Run lint, types, build and tests before you call a change done. CI runs the same ones. The tests need no settings and no database.
 
-WARNING: `pnpm dev` and `pnpm start` use the database and the SendGrid account in `.env.local`. Do not test with real ones.
+WARNING: `pnpm dev` and `pnpm start` use the database and the SendGrid account in `.env` and `.env.local`. Do not test with real ones.
 
 ## Things that are easy to break
 
@@ -41,7 +41,7 @@ WARNING: `pnpm dev` and `pnpm start` use the database and the SendGrid account i
 - **The build copies `src/emails/` into `dist/`.** `tsc` copies only code. Without the template, every OTP email fails.
 - **`trust proxy` is on only on Vercel.** Elsewhere a client could forge `X-Forwarded-For` and pass the rate limit.
 - **Keep the limiter on every public auth route.**
-- **The password reset must not reveal if an email is registered.** Its answers are the same for both cases.
+- **The password reset must not reveal if an email is registered.** For an unknown address, `/send-reset-password-otp` answers as if it sent the code, and `/reset-password` answers as if the code was wrong. One gap is open: if SendGrid refuses the mail, a registered address gets a 400 and an unknown one a 200.
 - **Request data in a query must be a string.** An object could carry MongoDB operators.
 
 ## Dependencies and CI

@@ -4,7 +4,9 @@ All notable changes to the Social Media API are listed here, newest first. Versi
 
 ## 2.2.0
 
-- Run on Node.js 26 with pnpm 12 instead of Bun. `pnpm dev` and `pnpm start` read only `.env.local`.
+- Run on Node.js 26 with pnpm 12 instead of Bun.
+- `pnpm dev` and `pnpm start` read `.env` and then `.env.local`, and the second one wins. They no longer read `.env.<mode>` files, such as `.env.production`.
+- `$NAME` inside a value of these files is no longer replaced. Write the full value.
 - Fix the OTP emails of the built app. The build did not copy the email template.
 - Fix the known vulnerabilities in `axios`, `cross-spawn` and `minimatch`, and update the other packages.
 

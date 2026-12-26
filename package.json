@@ -7,8 +7,8 @@
   "main": "dist/src/index.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env.local src/index.ts",
-    "start": "node --env-file-if-exists=.env.local dist/src/index.js",
+    "dev": "tsx watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/index.ts",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/src/index.js",
     "clean": "rimraf -rf dist",
     "build": "echo \"✅ Building project...\" && pnpm run clean && tsc && node -e \"fs.cpSync('src/emails', 'dist/src/emails', { recursive: true })\"",
     "ts:check": "tsc --project tsconfig.json",
