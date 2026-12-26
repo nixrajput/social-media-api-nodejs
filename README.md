@@ -59,8 +59,8 @@ You can follow these instructions to get the project up and running on your loca
 
 You need to have the following software installed on your computer:
 
-- [Bun](https://bun.sh/) (v1.4.0 or later, for the text `bun.lock` lockfile) or [Node.js](https://nodejs.org/) 26
-- [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/), [Yarn](https://yarnpkg.com/) or [Bun](https://bun.sh/) package manager
+- [Node.js](https://nodejs.org/) 26
+- [pnpm](https://pnpm.io/) 10 or newer. It switches to the version in `package.json` by itself.
 
 ### Installation
 
@@ -80,28 +80,8 @@ You need to have the following software installed on your computer:
 
 4. Install the project dependencies:
 
-   If you're using npm:
-
-   ```bash
-   npm install
-   ```
-
-   If you're using pnpm:
-
    ```bash
    pnpm install
-   ```
-
-   If you're using Yarn:
-
-   ```bash
-   yarn install
-   ```
-
-   If you're using bun:
-
-   ```bash
-   bun install
    ```
 
 ### Configuration
@@ -121,13 +101,7 @@ Make sure you have a database configured and running. Update the database connec
 Once the dependencies are installed and the configuration is set up, you can start the application by running:
 
 ```bash
-npm run dev
-#or
-pnpm run dev
-# or
-yarn dev
-# or
-bun run dev
+pnpm dev
 ```
 
 By default, the application will run on port `3000`. You can change the port by modifying the `PORT` environment variable in the `.env.local` file.
@@ -173,26 +147,14 @@ This API can be deployed using various platforms such as Heroku, AWS, Google Clo
 2. **Build the application**: If necessary, build the TypeScript code into JavaScript. You can do this by running:
 
    ```bash
-   npm run build
-   ```
-
-   or
-
-   ```bash
-   yarn build
-   ```
-
-   or
-
-   ```bash
-   bun run build
+   pnpm build
    ```
 
 3. **Configure environment variables**: Set up environment variables similar to how it's done in the local setup. Ensure that you provide appropriate values for your deployment environment.
 
 4. **Deploy the application**: Deploy the built application to your chosen platform. Each platform may have its own deployment process. Refer to the documentation of your chosen platform for detailed instructions.
 
-5. **Start the application**: Once deployed, start the application in your deployment environment. This might involve running a command similar to `npm start` or `yarn start`, depending on your setup.
+5. **Start the application**: Once deployed, start the application in your deployment environment. This might involve running `pnpm start`, which also reads `.env.local`, or using the `Dockerfile`.
 
 6. **Monitor the deployment**: Monitor the deployed application for any issues. Make sure that it's running smoothly and handle any errors or performance issues as needed.
 
@@ -202,7 +164,6 @@ Behind a reverse proxy outside Vercel, set `trust proxy` in `src/middlewares/Htt
 
 - Node.js
 - Express.js
-- Bun
 - TypeScript
 - MongoDB
 
@@ -253,4 +214,4 @@ Thank you for considering sponsoring my work!
 [repo]: https://github.com/nixrajput/social-media-api-nodejs
 [issues]: https://github.com/nixrajput/social-media-api-nodejs/issues
 [pulls]: https://github.com/nixrajput/social-media-api-nodejs/pulls
-[license]: https://github.com/nixrajput/social-media-api-nodejs/blob/master/LICENSE.md
+[license]: https://github.com/nixrajput/social-media-api-nodejs/blob/master/LICENSE

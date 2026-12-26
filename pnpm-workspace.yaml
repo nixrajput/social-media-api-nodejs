@@ -1,0 +1,16 @@
+# Without this list, pnpm 10 stops before it can switch to the version in package.json.
+packages:
+  - .
+
+# 7 days, in minutes. A security fix that cannot wait goes into minimumReleaseAgeExclude.
+minimumReleaseAge: 10080
+
+overrides:
+  # swagger-jsdoc pins an old glob.
+  glob: 14.0.6
+
+# Dependency build scripts stay off, as under Bun.
+allowBuilds:
+  '@scarf/scarf': false
+  esbuild: false
+  pre-commit: false
