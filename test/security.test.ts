@@ -5,9 +5,9 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-// VERCEL makes the app trust one proxy hop, as in production.
+// The tests send X-Forwarded-For, as one proxy in front of the app would.
 Object.assign(process.env, {
-  VERCEL: "1",
+  TRUST_PROXY_HOPS: "1",
   NODE_ENV: "test",
   MONGO_URI: "mongodb://127.0.0.1:1",
   DB_NAME: "test",
@@ -88,10 +88,10 @@ describe("rate limiting on auth routes", () => {
     expect(last).toBe(429);
   });
 
-  test("off Vercel, a rotating X-Forwarded-For value does not reset the limit", async () => {
-    delete process.env.VERCEL;
+  test("without a trusted proxy, a rotating X-Forwarded-For value does not reset the limit", async () => {
+    delete process.env.TRUST_PROXY_HOPS;
     const direct = Http.mount(express());
-    process.env.VERCEL = "1";
+    process.env.TRUST_PROXY_HOPS = "1";
     direct.use("/api/v1/auth", AuthRouter);
 
     const directServer = direct.listen(0, "127.0.0.1");
@@ -111,6 +111,15 @@ describe("rate limiting on auth routes", () => {
     directServer.close();
     expect(last).toBe(429);
   });
+});
+
+test.each(["-1", "1.5", "true"])("TRUST_PROXY_HOPS=%s stops the start", (value) => {
+  process.env.TRUST_PROXY_HOPS = value;
+  try {
+    expect(() => Http.mount(express())).toThrow("TRUST_PROXY_HOPS must be a whole number");
+  } finally {
+    process.env.TRUST_PROXY_HOPS = "1";
+  }
 });
 
 describe("NoSQL operator injection", () => {

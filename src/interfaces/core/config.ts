@@ -12,6 +12,7 @@ export interface IEnvConfig {
 
   API_PREFIX: string | undefined;
 
+  TRUST_PROXY_HOPS: number | undefined;
   CORS_ENABLED: boolean | undefined;
   LOG_DAYS: number | undefined;
 

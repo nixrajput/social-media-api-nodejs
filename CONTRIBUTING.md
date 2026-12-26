@@ -26,7 +26,7 @@ Here are the steps to contribute to this project:
 
 4. Make Changes: Implement your changes and improvements in your local repository. Follow the coding style and best practices of the project.
 
-5. Test Your Changes: Ensure that your changes do not introduce any errors or regressions. Run `pnpm lint`, `pnpm ts:check`, `pnpm build` and `pnpm test`. Commit `dist/` if the build changed it. Raise `version` in `package.json` and add an entry to `CHANGELOG.md`.
+5. Test Your Changes: Ensure that your changes do not introduce any errors or regressions. Run `pnpm lint`, `pnpm ts:check`, `pnpm build` and `pnpm test`. Raise `version` in `package.json` and add an entry to `CHANGELOG.md`.
 
 6. Commit Changes: Commit your changes with a clear and descriptive commit message.
 
