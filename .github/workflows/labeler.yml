@@ -5,14 +5,18 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: labeler-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   label:
     # Fork PRs get a read-only token on pull_request, so labeling would fail. Skip them.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write

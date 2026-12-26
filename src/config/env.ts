@@ -16,6 +16,7 @@ class EnvConfig {
 
       API_PREFIX: process.env["API_PREFIX"] || "api/v1",
 
+      TRUST_PROXY_HOPS: Number(process.env["TRUST_PROXY_HOPS"] || 0),
       CORS_ENABLED: process.env["CORS_ENABLED"] === "true",
       LOG_DAYS: process.env["LOG_DAYS"] || 10,
 
@@ -34,6 +35,10 @@ class EnvConfig {
       if (value === undefined) {
         throw new Error(`Missing key ${key} in Environmental variables`);
       }
+    }
+
+    if (!Number.isInteger(config.TRUST_PROXY_HOPS) || config.TRUST_PROXY_HOPS < 0) {
+      throw new Error("TRUST_PROXY_HOPS must be a whole number of 0 or more");
     }
 
     return config as IEnvConfig;

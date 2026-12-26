@@ -1,38 +1,18 @@
-# use the official Bun image
-# see all versions at https://hub.docker.com/r/oven/bun/tags
-FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS base
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 WORKDIR /usr/src/app
 
-# install dependencies into temp directory
-# this will cache them and speed up future builds
-FROM base AS install
-RUN mkdir -p /temp/dev
-COPY package.json bun.lock /temp/dev/
-RUN cd /temp/dev && bun install --frozen-lockfile
-
-# install with --production (exclude devDependencies)
-RUN mkdir -p /temp/prod
-COPY package.json bun.lock /temp/prod/
-RUN cd /temp/prod && bun install --frozen-lockfile --production
-
-# copy node_modules from temp directory
-# then copy all (non-ignored) project files into the image
-FROM base AS prerelease
-COPY --from=install /temp/dev/node_modules node_modules
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# The Node image has no pnpm. This installs the version from package.json.
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
+RUN pnpm install --frozen-lockfile
 COPY . .
+RUN pnpm run build && pnpm prune --prod
 
-# [optional] tests & build
-# ENV NODE_ENV=production
-# RUN bun test
-# RUN bun run build
-
-# copy production dependencies and source code into final image
 FROM base AS release
-COPY --from=install /temp/prod/node_modules node_modules
-COPY --from=prerelease /usr/src/app/src/ .
-COPY --from=prerelease /usr/src/app/package.json .
+COPY --from=build /usr/src/app/node_modules node_modules
+COPY --from=build /usr/src/app/dist dist
+COPY --from=build /usr/src/app/package.json .
 
-# run the app
-# USER bun
 EXPOSE 4000/tcp
-ENTRYPOINT [ "bun", "run", "index.ts" ]
+ENTRYPOINT [ "node", "dist/src/index.js" ]

@@ -8,6 +8,7 @@ import bodyParser from "body-parser";
 import helmet from "helmet";
 import compression from "compression";
 import cors from "cors";
+import EnvConfig from "../config/env";
 import Logger from "../logger";
 
 class Http {
@@ -34,8 +35,8 @@ class Http {
       next();
     });
 
-    // Trust one hop only on Vercel, whose edge sets X-Forwarded-For. Elsewhere the client controls that header.
-    _express.set("trust proxy", process.env.VERCEL ? 1 : false);
+    // Without a proxy in front, the client controls X-Forwarded-For, so trust no hop by default.
+    _express.set("trust proxy", EnvConfig.getConfig().TRUST_PROXY_HOPS || false);
 
     return _express;
   }

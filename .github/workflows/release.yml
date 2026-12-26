@@ -10,10 +10,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+  queue: max # merges close together must all release
+
 jobs:
   release:
     name: Tag and release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -30,11 +36,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.v.outputs.tag }}
+          SHA: ${{ github.sha }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1 \
-            || git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
+          # Not piped: a failed ls-remote must stop the job, not look like "no tag".
+          found=$(git ls-remote --tags origin "refs/tags/$TAG")
+          if [ -n "$found" ] || gh release view "$TAG" >/dev/null 2>&1; then
             echo "Tag $TAG already exists — skipping."
             exit 0
           fi
-          gh release create "$TAG" --target "${{ github.sha }}" --title "$TAG" --generate-notes
+          gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes
           echo "Released $TAG ✓"

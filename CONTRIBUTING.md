@@ -1,10 +1,10 @@
 # Contributing to the Social Media API
 
-We appreciate your interest in contributing to the A social media API built with Node.js, Express.js, and MongoDB. By contributing, you help make this project better and more accessible for others. Please take a moment to review the following guidelines to ensure a smooth and collaborative development process.
+We appreciate your interest in contributing to this social media API built with Node.js, Express.js, and MongoDB. By contributing, you help make this project better and more accessible for others. Please take a moment to review the following guidelines to ensure a smooth and collaborative development process.
 
 ## Code of Conduct
 
-Please review and adhere to our [Code of Conduct](CODE_OF_CONDUCT.md). We expect all contributors to be respectful, considerate, and inclusive when interacting with the project and its community.
+Please review and adhere to our [Code of Conduct](https://github.com/nixrajput/.github/blob/main/CODE_OF_CONDUCT.md). We expect all contributors to be respectful, considerate, and inclusive when interacting with the project and its community.
 
 ## How to Contribute
 
@@ -26,7 +26,7 @@ Here are the steps to contribute to this project:
 
 4. Make Changes: Implement your changes and improvements in your local repository. Follow the coding style and best practices of the project.
 
-5. Test Your Changes: Ensure that your changes do not introduce any errors or regressions. Test the website locally to verify that it functions as expected.
+5. Test Your Changes: Ensure that your changes do not introduce any errors or regressions. Run `pnpm lint`, `pnpm ts:check`, `pnpm build` and `pnpm test`. Raise `version` in `package.json` and add an entry to `CHANGELOG.md`.
 
 6. Commit Changes: Commit your changes with a clear and descriptive commit message.
 
@@ -56,8 +56,8 @@ Here are the steps to contribute to this project:
 
 ## Reporting Issues
 
-If you encounter any issues or bugs while using the Portfolio Website, please report them on the [Issues](https://github.com/nixrajput/social-media-api-nodejs/issues) page of the repository. Provide as much detail as possible to help us understand and address the problem.
+If you encounter any issues or bugs while using the API, please report them on the [Issues](https://github.com/nixrajput/social-media-api-nodejs/issues) page of the repository. Provide as much detail as possible to help us understand and address the problem.
 
 ## Thank You
 
-Thank you for contributing to the Portfolio Website project. Your contributions help make this project better and more valuable to its users. We appreciate your time and effort in making this project a success!
+Thank you for contributing to the Social Media API. Your contributions help make this project better and more valuable to its users. We appreciate your time and effort in making this project a success!

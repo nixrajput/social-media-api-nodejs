@@ -59,8 +59,8 @@ You can follow these instructions to get the project up and running on your loca
 
 You need to have the following software installed on your computer:
 
-- [Bun](https://bun.sh/) (v1.4.0 or later, for the text `bun.lock` lockfile) or [Node.js](https://nodejs.org/) 26
-- [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/), [Yarn](https://yarnpkg.com/) or [Bun](https://bun.sh/) package manager
+- [Node.js](https://nodejs.org/) 26
+- [pnpm](https://pnpm.io/) 10 or newer. It switches to the version in `package.json` by itself.
 
 ### Installation
 
@@ -80,37 +80,33 @@ You need to have the following software installed on your computer:
 
 4. Install the project dependencies:
 
-   If you're using npm:
-
-   ```bash
-   npm install
-   ```
-
-   If you're using pnpm:
-
    ```bash
    pnpm install
    ```
 
-   If you're using Yarn:
-
-   ```bash
-   yarn install
-   ```
-
-   If you're using bun:
-
-   ```bash
-   bun install
-   ```
-
 ### Configuration
 
-Before running the application, you need to configure the environment variables. Copy the `.env.example` file to `.env.local` and fill in the necessary values.
+Create a file named `.env.local` in the project directory, with one `NAME=value` per line. Without a required variable, the application does not start.
 
-```bash
-cp .env.example .env.local
-```
+| Variable | Required or default | What it is for |
+| --- | --- | --- |
+| `NODE_ENV` | Required | `development` or `production`. In production, `/docs` shows no routes |
+| `MONGO_URI` | Required | Address of the MongoDB server |
+| `DB_NAME` | Required | Name of the database |
+| `JWT_SECRET` | Required | Secret that signs the login tokens. Use a long random value |
+| `JWT_EXPIRES_IN` | Required | How long a login token is valid, such as `30d` |
+| `SENDGRID_API_KEY` | Required | SendGrid key that sends the OTP emails |
+| `SMTP_FROM` | Required | Sender address of the OTP emails |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Required | Cloudinary account. No route uses it yet, so a placeholder works |
+| `FIREBASE_TYPE`, `FIREBASE_PROJECT_ID`, `FIREBASE_PRIVATE_KEY_ID`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_CLIENT_ID`, `FIREBASE_AUTH_URI`, `FIREBASE_TOKEN_URI`, `FIREBASE_AUTH_PROVIDER_X509_CERT_URL`, `FIREBASE_CLIENT_X509_CERT_URL` | Required | Firebase service account. No route uses it yet, so a placeholder works |
+| `PORT` | `4000` | Port of the server |
+| `API_PREFIX` | `api/v1` | First part of every API path, without a slash at the start |
+| `TRUST_PROXY_HOPS` | `0` | Number of reverse proxies in front of the app, see [Deployment](#deployment) |
+| `CORS_ENABLED` | `false` | `true` adds the settings in `src/middlewares/CORS.ts`. Other websites can call the API in both cases |
+| `SERVER_MAINTENANCE` | `false` | Not used yet |
+| `LOG_DAYS` | `10` | Not used yet |
+
+`pnpm start` runs the build, so run `pnpm build` first. `pnpm dev` and `pnpm start` read `.env` first and then `.env.local`. If both files have a variable, `.env.local` wins. A variable that is already set in the shell wins over both.
 
 ### Database Setup
 
@@ -121,22 +117,16 @@ Make sure you have a database configured and running. Update the database connec
 Once the dependencies are installed and the configuration is set up, you can start the application by running:
 
 ```bash
-npm run dev
-#or
-pnpm run dev
-# or
-yarn dev
-# or
-bun run dev
+pnpm dev
 ```
 
-By default, the application will run on port `3000`. You can change the port by modifying the `PORT` environment variable in the `.env.local` file.
+By default, the application will run on port `4000`. You can change the port by modifying the `PORT` environment variable in the `.env.local` file.
 
 ## API Documentation
 
 ### Authentication
 
-The API uses JWT (JSON Web Tokens) for authentication. To authenticate, send a POST request to `/api/v2/auth/login` with a JSON payload containing the user's email and password.
+The API uses JWT (JSON Web Tokens) for authentication. To authenticate, send a POST request to `/api/v1/auth/login` with a JSON payload containing the user's email and password.
 
 ```json
 {
@@ -153,16 +143,20 @@ Authorization: Bearer <token>
 
 ### Endpoints
 
+The auth routes, except `/me`, allow 10 requests in 15 minutes for each IP address. In development, `/docs` shows the API documentation in the browser. It also lists `/post/create`, which is switched off.
+
 #### Auth
 
-- **POST /api/v2/auth/register**: Create a new account.
-- **POST /api/v2/auth/login**: Login to the account.
-- **GET /api/v2/auth/me**: Get profile details.
+- **POST /api/v1/auth/send-register-otp**: Send a code by email to register.
+- **POST /api/v1/auth/register**: Create a new account with the code.
+- **POST /api/v1/auth/login**: Login to the account.
+- **GET /api/v1/auth/me**: Get profile details. Needs the token.
+- **POST /api/v1/auth/send-reset-password-otp**: Send a code by email to reset the password.
+- **POST /api/v1/auth/reset-password**: Set a new password with the code.
 
 #### Post
 
-- **GET /api/v2/post/create**: Create a new post.
-- **GET /api/v2/post/feed**: Get post feed.
+- **GET /api/v1/post/feed**: Get post feed.
 
 ## Deployment
 
@@ -173,36 +167,23 @@ This API can be deployed using various platforms such as Heroku, AWS, Google Clo
 2. **Build the application**: If necessary, build the TypeScript code into JavaScript. You can do this by running:
 
    ```bash
-   npm run build
-   ```
-
-   or
-
-   ```bash
-   yarn build
-   ```
-
-   or
-
-   ```bash
-   bun run build
+   pnpm build
    ```
 
 3. **Configure environment variables**: Set up environment variables similar to how it's done in the local setup. Ensure that you provide appropriate values for your deployment environment.
 
 4. **Deploy the application**: Deploy the built application to your chosen platform. Each platform may have its own deployment process. Refer to the documentation of your chosen platform for detailed instructions.
 
-5. **Start the application**: Once deployed, start the application in your deployment environment. This might involve running a command similar to `npm start` or `yarn start`, depending on your setup.
+5. **Start the application**: Once deployed, start the application in your deployment environment. This might involve running `pnpm start` after `pnpm build`, which reads the same files as `pnpm dev`, or using the `Dockerfile`.
 
 6. **Monitor the deployment**: Monitor the deployed application for any issues. Make sure that it's running smoothly and handle any errors or performance issues as needed.
 
-Behind a reverse proxy outside Vercel, set `trust proxy` in `src/middlewares/Http.ts` to the number of proxy hops, or the auth rate limit counts every client as the proxy's IP address.
+Behind a reverse proxy, set `TRUST_PROXY_HOPS` to the number of proxies in front of the app. Otherwise the auth rate limit counts every client as the proxy's IP address. Do not set a higher number, because clients could then forge their IP address.
 
 ## Technologies Used
 
 - Node.js
 - Express.js
-- Bun
 - TypeScript
 - MongoDB
 
@@ -253,4 +234,4 @@ Thank you for considering sponsoring my work!
 [repo]: https://github.com/nixrajput/social-media-api-nodejs
 [issues]: https://github.com/nixrajput/social-media-api-nodejs/issues
 [pulls]: https://github.com/nixrajput/social-media-api-nodejs/pulls
-[license]: https://github.com/nixrajput/social-media-api-nodejs/blob/master/LICENSE.md
+[license]: https://github.com/nixrajput/social-media-api-nodejs/blob/master/LICENSE

@@ -6,7 +6,7 @@
 
 **/.classpath
 **/.dockerignore
-**/.env
+**/.env*
 **/.git
 **/.gitignore
 **/.project
@@ -30,10 +30,5 @@
 **/values.dev.yaml
 **/build
 **/dist
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
 LICENSE
 README.md

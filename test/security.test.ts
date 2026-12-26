@@ -1,13 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import { once } from "node:events";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import jwt from "jsonwebtoken";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-// VERCEL makes the app trust one proxy hop, as in production.
+// The tests send X-Forwarded-For, as one proxy in front of the app would.
 Object.assign(process.env, {
-  VERCEL: "1",
+  TRUST_PROXY_HOPS: "1",
   NODE_ENV: "test",
   MONGO_URI: "mongodb://127.0.0.1:1",
   DB_NAME: "test",
@@ -59,7 +59,7 @@ afterAll(() => {
 });
 
 afterEach(() => {
-  mock.restore();
+  vi.restoreAllMocks();
 });
 
 // Each test uses its own client IP, because the auth routes share one rate limiter.
@@ -88,10 +88,10 @@ describe("rate limiting on auth routes", () => {
     expect(last).toBe(429);
   });
 
-  test("off Vercel, a rotating X-Forwarded-For value does not reset the limit", async () => {
-    delete process.env.VERCEL;
+  test("without a trusted proxy, a rotating X-Forwarded-For value does not reset the limit", async () => {
+    delete process.env.TRUST_PROXY_HOPS;
     const direct = Http.mount(express());
-    process.env.VERCEL = "1";
+    process.env.TRUST_PROXY_HOPS = "1";
     direct.use("/api/v1/auth", AuthRouter);
 
     const directServer = direct.listen(0, "127.0.0.1");
@@ -113,14 +113,23 @@ describe("rate limiting on auth routes", () => {
   });
 });
 
+test.each(["-1", "1.5", "true"])("TRUST_PROXY_HOPS=%s stops the start", (value) => {
+  process.env.TRUST_PROXY_HOPS = value;
+  try {
+    expect(() => Http.mount(express())).toThrow("TRUST_PROXY_HOPS must be a whole number");
+  } finally {
+    process.env.TRUST_PROXY_HOPS = "1";
+  }
+});
+
 describe("NoSQL operator injection", () => {
   test("operator objects in login and password-reset bodies never reach a query", async () => {
     const filters: unknown[] = [];
-    spyOn(User, "findOne").mockImplementation(((filter: unknown) => {
+    vi.spyOn(User, "findOne").mockImplementation(((filter: unknown) => {
       filters.push(filter);
       return Promise.resolve(null);
     }) as never);
-    spyOn(Otp, "findOne").mockImplementation(((filter: unknown) => {
+    vi.spyOn(Otp, "findOne").mockImplementation(((filter: unknown) => {
       filters.push(filter);
       return Promise.resolve(null);
     }) as never);
@@ -159,7 +168,7 @@ describe("NoSQL operator injection", () => {
 
 describe("password reset", () => {
   test("the reset-OTP request does not reveal whether an email is registered", async () => {
-    spyOn(User, "findOne").mockResolvedValue(null as never);
+    vi.spyOn(User, "findOne").mockResolvedValue(null as never);
     const password = "password123";
     const res = await post(
       "/send-reset-password-otp",
@@ -174,12 +183,12 @@ describe("password reset", () => {
     const password = "password123";
     const body = { password, confirmPassword: password, otp: "123456" };
 
-    spyOn(User, "findOne").mockResolvedValue(null as never);
+    vi.spyOn(User, "findOne").mockResolvedValue(null as never);
     const unknown = await post("/reset-password", { ...body, email: "nobody@example.test" }, "10.0.2.2");
 
-    mock.restore();
-    spyOn(User, "findOne").mockResolvedValue({ _id: "u1" } as never);
-    spyOn(Otp, "findOne").mockResolvedValue(null as never);
+    vi.restoreAllMocks();
+    vi.spyOn(User, "findOne").mockResolvedValue({ _id: "u1" } as never);
+    vi.spyOn(Otp, "findOne").mockResolvedValue(null as never);
     const wrongOtp = await post("/reset-password", { ...body, email: "user@example.test" }, "10.0.2.3");
 
     expect(unknown.status).toBe(400);
@@ -188,8 +197,8 @@ describe("password reset", () => {
   });
 
   test("a new password revokes every stored token of the user", async () => {
-    const deleteMany = spyOn(AuthToken, "deleteMany").mockResolvedValue({} as never);
-    spyOn(AuthToken, "create").mockImplementation((async (doc: object) => doc) as never);
+    const deleteMany = vi.spyOn(AuthToken, "deleteMany").mockResolvedValue({} as never);
+    vi.spyOn(AuthToken, "create").mockImplementation((async (doc: object) => doc) as never);
     const user = new User({ fname: "Test", lname: "User", email: "user@example.test", username: "test" });
 
     await user.getToken(true);
@@ -204,11 +213,11 @@ describe("error responses", () => {
   });
 
   test("a 5xx response hides the internal error message", async () => {
-    spyOn(AuthToken, "findOne").mockResolvedValue({
+    vi.spyOn(AuthToken, "findOne").mockResolvedValue({
       userId: "507f1f77bcf86cd799439011",
       isExpired: async () => false,
     } as never);
-    spyOn(User, "findById").mockRejectedValue(new Error("connect ECONNREFUSED 10.9.8.7:27017"));
+    vi.spyOn(User, "findById").mockRejectedValue(new Error("connect ECONNREFUSED 10.9.8.7:27017"));
 
     const res = await fetch(`${base}/api/v1/auth/me`, { headers: authHeader() });
     const text = await res.text();
@@ -219,11 +228,11 @@ describe("error responses", () => {
   });
 
   test("the profile response carries no password hash, salt or token", async () => {
-    spyOn(AuthToken, "findOne").mockResolvedValue({
+    vi.spyOn(AuthToken, "findOne").mockResolvedValue({
       userId: "507f1f77bcf86cd799439011",
       isExpired: async () => false,
     } as never);
-    spyOn(User, "findById").mockResolvedValue({ password: "hash-value", salt: "salt-value" } as never);
+    vi.spyOn(User, "findById").mockResolvedValue({ password: "hash-value", salt: "salt-value" } as never);
 
     const res = await fetch(`${base}/api/v1/auth/me`, { headers: authHeader() });
     const text = await res.text();
