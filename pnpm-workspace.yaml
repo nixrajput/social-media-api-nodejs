@@ -4,6 +4,10 @@ packages:
 
 # 7 days, in minutes. A security fix that cannot wait goes into minimumReleaseAgeExclude.
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # minimatch before 11.0.25 compiles some patterns slowly (GHSA-p9q2-3w37-w9wr). 11.0.31 needs the second one.
+  - minimatch@11.0.31
+  - '@isaacs/nonrecursive-glob-match@1.1.14'
 
 overrides:
   # swagger-jsdoc pins an old glob.
