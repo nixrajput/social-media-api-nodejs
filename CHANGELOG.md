@@ -2,6 +2,10 @@
 
 All notable changes to the Social Media API are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## 2.2.2
+
+- Update `glob` to 15.0.14, which fixes four advisories such as GHSA-hp5p-9wvv-f553.
+
 ## 2.2.1
 
 - Update `minimatch` to 11.0.31, which fixes a slow compile of some patterns (GHSA-p9q2-3w37-w9wr).
