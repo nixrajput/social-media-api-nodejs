@@ -8,10 +8,12 @@ minimumReleaseAgeExclude:
   # minimatch before 11.0.25 compiles some patterns slowly (GHSA-p9q2-3w37-w9wr). 11.0.31 needs the second one.
   - minimatch@11.0.31
   - '@isaacs/nonrecursive-glob-match@1.1.14'
+  # glob 14.0.6 has four advisories, such as GHSA-ph72-6qx5-m2gq. 15.0.14 is the first version without any of them.
+  - glob@15.0.14
 
 overrides:
   # swagger-jsdoc pins an old glob.
-  glob: 14.0.6
+  glob: 15.0.14
 
 # Dependency build scripts stay off, as under Bun.
 allowBuilds:
